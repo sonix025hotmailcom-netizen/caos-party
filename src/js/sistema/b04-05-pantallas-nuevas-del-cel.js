@@ -21,7 +21,7 @@ Object.assign(XS, {
     g.fillStyle = '#fff'; g.fillRect(0, 0, 320, 320); g.lineCap = 'round'; g.lineJoin = 'round';
     let col = PAL[0], size = 10, drawing = false, last = null, hist = [], dirty = true;
     const pos = e => { const r = c.getBoundingClientRect(); return { x: (e.clientX - r.left) * 320 / r.width, y: (e.clientY - r.top) * 320 / r.height }; };
-    c.addEventListener('pointerdown', e => { e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (er) {} hist.push(g.getImageData(0, 0, 320, 320)); if (hist.length > 25) hist.shift(); drawing = true; last = pos(e); g.fillStyle = col; g.beginPath(); g.arc(last.x, last.y, size / 2, 0, 7); g.fill(); dirty = true; });
+    noGesture(c); c.addEventListener('pointerdown', e => { e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (er) {} hist.push(g.getImageData(0, 0, 320, 320)); if (hist.length > 25) hist.shift(); drawing = true; last = pos(e); g.fillStyle = col; g.beginPath(); g.arc(last.x, last.y, size / 2, 0, 7); g.fill(); dirty = true; });
     c.addEventListener('pointermove', e => { if (!drawing) return; e.preventDefault(); const p = pos(e); g.strokeStyle = col; g.lineWidth = size; g.beginPath(); g.moveTo(last.x, last.y); g.lineTo(p.x, p.y); g.stroke(); last = p; dirty = true; });
     const stop = () => { drawing = false; }; c.addEventListener('pointerup', stop); c.addEventListener('pointercancel', stop);
     app.querySelectorAll('.sw').forEach(b => b.onclick = () => { col = b.dataset.c; app.querySelectorAll('.sw').forEach(x => x.classList.toggle('sel', x === b)); });
@@ -33,7 +33,7 @@ Object.assign(XS, {
   jump(v) {
     app.innerHTML = shell(`<div class="c-hint">📺 Mirá la cuerda en la tele y saltá cuando pase por abajo</div><button class="tapbtn" id="jb" style="background:radial-gradient(circle at 35% 30%,#fdba74,#f97316 55%,#c2410c);box-shadow:0 14px 0 #7c2d12">⬆️<br>¡SALTÁ!</button>`);
     const jb = $('#jb');
-    jb.addEventListener('pointerdown', e => { e.preventDefault(); send({ t: 'act', a: 'jump' }); jb.classList.remove('hit'); void jb.offsetWidth; jb.classList.add('hit'); if (navigator.vibrate) navigator.vibrate(20); });
+    bindPress(jb, e => { e.preventDefault(); send({ t: 'act', a: 'jump' }); jb.classList.remove('hit'); void jb.offsetWidth; jb.classList.add('hit'); if (navigator.vibrate) navigator.vibrate(20); });
     jb.addEventListener('contextmenu', e => e.preventDefault());
   },
 });

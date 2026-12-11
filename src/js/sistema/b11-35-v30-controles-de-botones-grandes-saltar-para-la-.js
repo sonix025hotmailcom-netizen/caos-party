@@ -4,13 +4,16 @@ XS.pads = function (v) {
   app.firstElementChild.classList.add('joy');
   const zone = $('#pdz'), bl = zone.children[0], br = zone.children[1], act = $('#act'), touches = new Map();
   let b = 0, lx = 9, lb = -1, ls = 0;
-  const dirAt = e => { const r = zone.getBoundingClientRect(); return e.clientX < r.left + r.width / 2 ? -1 : 1; };
+  const dirAt = px => { const r = zone.getBoundingClientRect(); return px < r.left + r.width / 2 ? -1 : 1; };
   const paint = () => { const v2 = [...touches.values()]; bl.classList.toggle('on', v2.includes(-1)); br.classList.toggle('on', v2.includes(1)); };
-  zone.addEventListener('pointerdown', e => { e.preventDefault(); try { zone.setPointerCapture(e.pointerId); } catch (er) {} touches.set(e.pointerId, dirAt(e)); paint(); if (navigator.vibrate) navigator.vibrate(10); });
-  zone.addEventListener('pointermove', e => { if (!touches.has(e.pointerId)) return; e.preventDefault(); const d = dirAt(e); if (touches.get(e.pointerId) !== d) { touches.set(e.pointerId, d); paint(); } });
-  const up = e => { touches.delete(e.pointerId); paint(); }; zone.addEventListener('pointerup', up); zone.addEventListener('pointercancel', up);
+  bindTouch(zone, {
+    down: (k, px) => { touches.set(k, dirAt(px)); paint(); if (navigator.vibrate) navigator.vibrate(10); },
+    move: (k, px) => { const d = dirAt(px); if (touches.get(k) !== d) { touches.set(k, d); paint(); } },
+    up: k => { touches.delete(k); paint(); },
+  });
+  window.__padRel = () => { touches.clear(); paint(); };
   const jump = () => { b++; act.classList.remove('hit'); void act.offsetWidth; act.classList.add('hit'); if (navigator.vibrate) navigator.vibrate(25); };
-  act.addEventListener('pointerdown', e => { e.preventDefault(); jump(); });
+  bindPress(act, jump);
   P.onKey = (k, first) => { if (first && keyIs(k, 'act')) jump(); if (first && keyIs(k, 'up')) jump(); };
   if (finePointer()) { const h = app.querySelector('.jhint'); if (h) h.innerHTML = `${KEYIMG('keyboard_a')}${KEYIMG('keyboard_d')} o ← → para rodar · ${KEYIMG('keyboard_space')} o W = saltar`; }
   P.timers.push(setInterval(() => {

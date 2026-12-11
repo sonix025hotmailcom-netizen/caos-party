@@ -7,19 +7,22 @@ Object.assign(XS, {
     let x = 0, y = 0, b = 0, id = null, cx = 0, cy = 0, lx = 9, ly = 9, lb = -1, ls = 0, coolUntil = 0;
     const R = () => base.offsetWidth / 2;
     const place = (px, py) => { const z = zone.getBoundingClientRect(), r = R(); cx = Math.max(z.left + r, Math.min(z.right - r, px)); cy = Math.max(z.top + r, Math.min(z.bottom - r, py)); base.style.left = (cx - z.left) + 'px'; base.style.top = (cy - z.top) + 'px'; };
-    const upd = e => { const m = R() * .72; let dx = e.clientX - cx, dy = e.clientY - cy; const d = Math.hypot(dx, dy); if (d > m) { dx = dx / d * m; dy = dy / d * m; } x = dx / m; y = dy / m; knob.style.transform = `translate(${dx}px,${dy}px)`; };
-    zone.addEventListener('pointerdown', e => { e.preventDefault(); if (id !== null) return; id = e.pointerId; try { zone.setPointerCapture(id); } catch (er) {} place(e.clientX, e.clientY); base.classList.remove('idle'); upd(e); });
-    zone.addEventListener('pointermove', e => { if (e.pointerId === id) { e.preventDefault(); upd(e); } });
-    const rel = e => { if (e.pointerId !== id) return; id = null; x = y = 0; knob.style.transform = ''; base.classList.add('idle'); base.style.left = ''; base.style.top = ''; };
-    zone.addEventListener('pointerup', rel); zone.addEventListener('pointercancel', rel);
+    const upd = (px, py) => { const m = R() * .72; let dx = px - cx, dy = py - cy; const d = Math.hypot(dx, dy); if (d > m) { dx = dx / d * m; dy = dy / d * m; } x = dx / m; y = dy / m; knob.style.transform = `translate(${dx}px,${dy}px)`; };
+    const rel = () => { id = null; x = y = 0; knob.style.transform = ''; base.classList.add('idle'); base.style.left = ''; base.style.top = ''; };
+    bindTouch(zone, {
+      down: (k, px, py) => { if (id !== null) return false; id = k; place(px, py); base.classList.remove('idle'); upd(px, py); },
+      move: (k, px, py) => { if (k === id) upd(px, py); },
+      up: k => { if (k === id) rel(); },
+    });
+    window.__padRel = rel;
     const act = $('#act'), ov = $('#cdov');
     const cool = (ms, lbl) => {
       coolUntil = Date.now() + ms; act.classList.add('cool');
       const tick = () => { const left = coolUntil - Date.now(); if (left <= 0) { act.classList.remove('cool'); ov.textContent = ''; if (navigator.vibrate) navigator.vibrate(15); return; } ov.style.setProperty('--p', (left / ms * 100) + '%'); ov.textContent = (lbl ? lbl + ' ' : '') + (left / 1000).toFixed(1); P.timers.push(setTimeout(tick, 80)); };
       tick();
     };
-    if (act) act.addEventListener('pointerdown', e => {
-      e.preventDefault(); if (Date.now() < coolUntil) { if (navigator.vibrate) navigator.vibrate(8); return; }
+    if (act) bindPress(act, () => {
+      if (Date.now() < coolUntil) { if (navigator.vibrate) navigator.vibrate(8); return; }
       b++; act.classList.remove('hit'); void act.offsetWidth; act.classList.add('hit'); if (navigator.vibrate) navigator.vibrate(25);
       if (v.cd) cool(v.cd * 1000);
     });
@@ -50,7 +53,7 @@ Object.assign(XS, {
     const ICON = { mole: '🐹', gold: '⭐', bomb: '💣' };
     app.innerHTML = shell(`<div class="c-hint">🔨 ¡Dale a los topos! ⭐ = +3 · 💣 = −2</div><div class="pgrid" id="pg">${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => `<button data-i="${i}"><span></span></button>`).join('')}</div>`);
     const bs = [...app.querySelectorAll('#pg button')]; let lockUntil = 0;
-    bs.forEach(b => b.addEventListener('pointerdown', e => {
+    bs.forEach(b => bindPress(b, e => {
       e.preventDefault(); if (Date.now() < lockUntil) return;
       send({ t: 'act', a: 'hit', i: +b.dataset.i }); b.classList.add('f'); setTimeout(() => b.classList.remove('f'), 120); if (navigator.vibrate) navigator.vibrate(15);
     }));
@@ -62,7 +65,7 @@ Object.assign(XS, {
   jump(v) {
     app.innerHTML = shell(`<div class="c-hint">Saltá cuando la cuerda pase por los pies 👣 (el círculo te ayuda)</div><div class="jwrap"><div class="beat" id="beat"></div><button class="tapbtn" id="jb" style="background:radial-gradient(circle at 35% 30%,#fdba74,#f97316 55%,#c2410c);box-shadow:0 14px 0 #7c2d12">⬆️<br>¡SALTÁ!</button></div>`);
     const jb = $('#jb'), bt = $('#beat');
-    jb.addEventListener('pointerdown', e => { e.preventDefault(); send({ t: 'act', a: 'jump' }); jb.classList.remove('hit'); void jb.offsetWidth; jb.classList.add('hit'); if (navigator.vibrate) navigator.vibrate(20); });
+    bindPress(jb, e => { e.preventDefault(); send({ t: 'act', a: 'jump' }); jb.classList.remove('hit'); void jb.offsetWidth; jb.classList.add('hit'); if (navigator.vibrate) navigator.vibrate(20); });
     jb.addEventListener('contextmenu', e => e.preventDefault());
     P.onLive = m => { if (m.kind !== 'beat') return; bt.style.transition = 'none'; bt.style.transform = 'translate(-50%,-50%) scale(1.9)'; bt.style.opacity = '1'; void bt.offsetWidth; bt.style.transition = `transform ${m.ms}ms linear, opacity .25s ${m.ms}ms`; bt.style.transform = 'translate(-50%,-50%) scale(1)'; bt.style.opacity = '0'; };
   },

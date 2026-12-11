@@ -57,7 +57,7 @@ function paintScreen(v, mode) {
       g.fillStyle = col; for (let k = 0; k <= steps; k++) { const t = k / steps; for (let j = 0; j < 4; j++) stamp({ x: a.x + dx * t + (Math.random() - .5) * size, y: a.y + dy * t + (Math.random() - .5) * size }, Math.random() * size * .18 + .6, .55); }
     } else if (tool === 'spray') sprayAt(b);
   };
-  c.addEventListener('pointerdown', e => {
+  noGesture(c); c.addEventListener('pointerdown', e => {
     e.preventDefault(); if (sent) return;
     try { c.setPointerCapture(e.pointerId); } catch (er) {}
     const p = pos(e); save(); strokes++; dirty = true;

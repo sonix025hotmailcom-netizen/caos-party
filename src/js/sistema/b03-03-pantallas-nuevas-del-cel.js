@@ -2,7 +2,7 @@
 Object.assign(XS, {
   colors(v) {
     app.innerHTML = shell(`<div class="c-prompt pop">${esc(v.title)}</div><div class="colbtns">${SC.map((c, i) => `<button class="cbtn" data-c="${i}" style="--c:${c[1]}">${c[0]}</button>`).join('')}</div>`, true);
-    app.querySelectorAll('.cbtn').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); send({ t: 'act', a: 'color', c: +b.dataset.c }); app.querySelectorAll('.cbtn').forEach(x => x.disabled = true); }));
+    app.querySelectorAll('.cbtn').forEach(b => bindPress(b, e => { e.preventDefault(); send({ t: 'act', a: 'color', c: +b.dataset.c }); app.querySelectorAll('.cbtn').forEach(x => x.disabled = true); }));
   },
   duelboard(v) {
     const C4 = v.kind === 'c4', S = v.sym;
@@ -22,7 +22,7 @@ Object.assign(XS, {
   },
   grid9(v) {
     app.innerHTML = shell(`<div class="c-hint">🔨 Tocá el hoyo donde salió el topo en la tele</div><div class="pgrid">${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => `<button data-i="${i}">🕳️</button>`).join('')}</div>`);
-    app.querySelectorAll('.pgrid button').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); send({ t: 'act', a: 'hit', i: +b.dataset.i }); b.classList.add('f'); b.textContent = '🔨'; setTimeout(() => { b.classList.remove('f'); b.textContent = '🕳️'; }, 150); if (navigator.vibrate) navigator.vibrate(15); }));
+    app.querySelectorAll('.pgrid button').forEach(b => bindPress(b, e => { e.preventDefault(); send({ t: 'act', a: 'hit', i: +b.dataset.i }); b.classList.add('f'); b.textContent = '🔨'; setTimeout(() => { b.classList.remove('f'); b.textContent = '🕳️'; }, 150); if (navigator.vibrate) navigator.vibrate(15); }));
   },
 });
 

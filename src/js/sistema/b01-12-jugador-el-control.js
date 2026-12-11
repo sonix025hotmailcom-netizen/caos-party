@@ -105,7 +105,7 @@ function renderCtrl(v) {
 function tapScreen() {
   app.innerHTML = shell(`<div class="tapcount" id="tc">0</div><button class="tapbtn" id="tb">¡TOCÁ!</button>`, true);
   let n = 0, sent = 0, over = false; const tb = $('#tb');
-  tb.addEventListener('pointerdown', e => {
+  bindPress(tb, e => {
     e.preventDefault(); if (over) return;
     n++; $('#tc').textContent = n; tb.classList.remove('hit'); void tb.offsetWidth; tb.classList.add('hit');
     if (n % 5 === 0) SFX.pop();
@@ -121,7 +121,7 @@ function reflexScreen(v) {
   const rx = $('#rx'); let state = 'wait', t0 = 0;
   P.timers.push(setTimeout(() => { if (state !== 'wait') return; state = 'go'; t0 = performance.now(); rx.className = 'rx go'; rx.innerHTML = '<div class="rx-t">¡TOCÁ!</div>'; if (navigator.vibrate) navigator.vibrate(80); }, v.delay));
   P.timers.push(setTimeout(() => { if (state === 'go') { state = 'done'; send({ t: 'act', a: 'rx', ms: 1500 }); rx.className = 'rx late'; rx.innerHTML = '<div class="rx-t">😴</div><div class="rx-s">Muy lento…</div>'; } }, v.delay + 3000));
-  rx.addEventListener('pointerdown', e => {
+  bindPress(rx, e => {
     e.preventDefault();
     if (state === 'wait') { state = 'done'; send({ t: 'act', a: 'rx', early: true }); rx.className = 'rx early'; rx.innerHTML = '<div class="rx-t">🙈</div><div class="rx-s">¡MUY PRONTO!</div>'; SFX.bad(); }
     else if (state === 'go') { state = 'done'; const ms = Math.round(performance.now() - t0); send({ t: 'act', a: 'rx', ms }); rx.className = 'rx done'; rx.innerHTML = `<div class="rx-t">⚡ ${ms} ms</div>`; SFX.pop(); }
@@ -160,7 +160,7 @@ function drawScreen(v) {
   g.fillStyle = '#fff'; g.fillRect(0, 0, 320, 320); g.lineCap = 'round'; g.lineJoin = 'round';
   let col = PAL[0], size = 10, drawing = false, last = null, hist = [], sent = false;
   const pos = e => { const r = c.getBoundingClientRect(); return { x: (e.clientX - r.left) * 320 / r.width, y: (e.clientY - r.top) * 320 / r.height }; };
-  c.addEventListener('pointerdown', e => {
+  noGesture(c); c.addEventListener('pointerdown', e => {
     e.preventDefault(); if (sent) return;
     try { c.setPointerCapture(e.pointerId); } catch (er) {}
     hist.push(g.getImageData(0, 0, 320, 320)); if (hist.length > 25) hist.shift();

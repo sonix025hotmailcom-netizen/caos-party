@@ -32,14 +32,14 @@ const XS = {
       if (side === want) { n++; want = side === 'L' ? 'R' : 'L'; L.classList.toggle('next', want === 'L'); R.classList.toggle('next', want === 'R'); $('#mc').textContent = Math.round(n / v.goal * 100) + '%'; if (n % 6 === 0) SFX.pop(); }
       else { if (navigator.vibrate) navigator.vibrate(60); }
     };
-    L.addEventListener('pointerdown', hit('L')); R.addEventListener('pointerdown', hit('R'));
+    bindPress(L, hit('L')); bindPress(R, hit('R'));
     [L, R].forEach(x => x.addEventListener('contextmenu', e => e.preventDefault()));
     P.timers.push(setInterval(() => { if (n !== sent) { sent = n; send({ t: 'act', a: 'steps', n }); } }, 120));
   },
   simon(v) {
     app.innerHTML = shell(`<div class="c-prompt small">🧠 Repetí la secuencia (${v.len} colores)</div><div class="dots" id="dots">${'<i></i>'.repeat(v.len)}</div><div class="spads">${SIMON.map((s, i) => `<button class="spad" data-i="${i}" style="background:${s.c};--c:${s.c}">${s.s}</button>`).join('')}</div>`, true);
     const seq = [];
-    app.querySelectorAll('.spad').forEach(btn => btn.addEventListener('pointerdown', e => {
+    app.querySelectorAll('.spad').forEach(btn => bindPress(btn, e => {
       e.preventDefault(); if (seq.length >= v.len) return;
       const i = +btn.dataset.i; seq.push(i);
       btn.classList.add('on'); setTimeout(() => btn.classList.remove('on'), 200); beep(SIMON[i].f, .2, 'triangle', .09);
